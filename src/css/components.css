@@ -1,0 +1,806 @@
+.board-banner {
+    width: 100%;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 12px 0 8px 0;
+    border-radius: 12px 12px 0 0;
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+    transition: background 0.2s, color 0.2s;
+}
+.board-banner--blue {
+    background: var(--color-primary);
+    color: #fff;
+}
+.board-banner--red {
+    background: #d32f2f;
+    color: #fff;
+}
+.game-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--color-gray-100);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.game-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+/* Back button in header */
+.btn-back {
+    position: absolute;
+    left: 20px;
+    top: 22px;
+    background: transparent;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.15s ease;
+}
+
+.btn-back:hover {
+    background: rgba(0,0,0,0.05);
+}
+
+/* Ensure header has relative positioning so absolute button anchors correctly */
+.game-header {
+    position: relative;
+}
+
+/* Progress Indicator */
+.progress-indicator {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.progress-indicator__level {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.progress-indicator__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.progress-bar-mini {
+    width: 60px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar-mini-fill {
+    height: 100%;
+    background: white;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.progress-bar-text {
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.progress-indicator__victories {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.progress-indicator__streak {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 768px) {
+    .progress-indicator {
+        position: static;
+        transform: none;
+        margin: 10px auto 0;
+        width: fit-content;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+.game-title {
+    color: var(--color-text);
+    font-size: 2.5rem;
+}
+
+.game-status {
+    background: rgba(255,255,255,0.04);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    font-weight: 600;
+}
+
+.boards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+.boards-container.single-board {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    align-items: start;
+}
+
+/* Layout lateral para la fase de colocación (tablero + panel de barcos a la derecha) */
+.game-container.placement-side {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--spacing-xl);
+    grid-template-areas:
+        "header header"
+        "boards ships"
+        "controls controls";
+}
+
+.game-container.placement-side .game-header {
+    grid-area: header;
+}
+
+.game-container.placement-side .boards-container {
+    grid-area: boards;
+}
+
+.game-container.placement-side .ships-panel {
+    grid-area: ships;
+    align-self: start;
+    margin-top: 0;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+}
+
+.game-container.placement-side .controls-panel {
+    grid-area: controls;
+}
+
+/* Make ships panel visually closer to the board (like screenshot) */
+.game-container.placement-side .ships-panel {
+    margin-left: 0.5rem;
+    padding: var(--spacing-lg);
+}
+
+@media (max-width: 900px) {
+    .game-container.placement-side {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "header"
+            "boards"
+            "ships"
+            "controls";
+    }
+}
+
+.board-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.board-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.3rem;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: background 0.3s, color 0.3s;
+}
+
+.board-title.turn-active {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.board-title.turn-inactive {
+    background: transparent;
+    color: #fff;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(10, var(--cell-size));
+    grid-template-rows: repeat(10, var(--cell-size));
+    gap: 2px;
+    background: var(--color-water-dark);
+    padding: 2px;
+    border-radius: var(--border-radius-md);
+}
+
+.board--disabled {
+    pointer-events: none;
+    opacity: 1;
+}
+
+.board__cell {
+    background: var(--color-water);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 1px solid var(--color-water-dark);
+    transition: all 0.2s;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.board__cell:hover:not(.board__cell--hit):not(.board__cell--miss) {
+    background: lightblue;
+    transform: scale(1.1);
+}
+
+.board__cell--ship {
+    background: var(--color-ship);
+}
+
+/* Ship marker is hidden by default and only shown when the board has the class 'board--reveal-ships' */
+.board--reveal-ships .board__cell--ship::after { display: none; }
+
+/* Ensure computer board never shows ship markers by default. Only reveal when
+   the board explicitly has the 'board--reveal-ships' class. This prevents
+   accidental visibility across pages or render timing issues. */
+#computerBoard .board__cell--ship {
+    /* Por defecto ocultamos el color del barco del tablero enemigo */
+    background: var(--color-water);
+}
+
+#computerBoard .board__cell--ship::after { display: none; }
+
+/* When explicitly revealing ships (end of game), allow markers on computer board */
+#computerBoard.board--reveal-ships .board__cell--ship {
+    background: var(--color-ship);
+}
+
+/* Local multiplayer: durante la fase de colocación del Jugador 2 mostrar barcos igual que Jugador 1 */
+#computerBoard.board--local-placement .board__cell--ship {
+    background: var(--color-ship);
+}
+
+#computerBoard.board--reveal-ships .board__cell--ship::after { display: none; }
+
+.board__cell--preview { /* overlay manejado por BoardView con imagen */ }
+
+.board__cell--invalid { /* overlay manejado por BoardView con imagen */ }
+
+.board__cell--hit {
+    background: var(--color-hit);
+}
+
+.board__cell--hit::before { content: none; }
+
+.board__cell--miss {
+    background: var(--color-miss);
+}
+
+.board__cell--miss::before { content: none; }
+
+/* Sunk ship styling - distinct color to indicate destroyed ship */
+.board__cell--sunk {
+    background: linear-gradient(135deg, #a83232, #6b0f0f);
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.35);
+}
+
+.ships-panel {
+    background: var(--color-gray-100);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-xl);
+}
+
+.panel-title {
+    text-align: center;
+    color: var(--color-primary);
+}
+
+.orientation-selector {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    margin-bottom: var(--spacing-lg);
+}
+
+.btn-orientation {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background: white;
+    border: 2px solid var(--color-gray-600);
+    border-radius: var(--border-radius-md);
+    font-weight: 600;
+}
+
+.btn-orientation--active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.ships-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: calc(var(--spacing-md) / 2);
+    margin-bottom: var(--spacing-sm);
+}
+
+.ship-card {
+    background: rgba(255,255,255,0.04);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.ship-card:hover:not(.ship-card--disabled) {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    border-color: var(--color-primary);
+}
+
+.ship-card--selected {
+    border-color: var(--color-primary);
+    background: rgba(59,130,246,0.12);
+}
+
+.ship-card--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ship-card__header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-sm);
+}
+
+.ship-card__name {
+    font-weight: bold;
+    color: var(--color-text);
+}
+
+.ship-card__quantity {
+    background: var(--color-primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: var(--border-radius-full);
+    font-size: 0.9rem;
+}
+
+.ship-card__visual {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin-top: var(--spacing-sm);
+}
+
+.ship-card__segment {
+    width: 22px;
+    height: 22px;
+    background: var(--color-ship);
+    border: 2px solid var(--color-primary-dark);
+    border-radius: var(--border-radius-sm);
+}
+
+/* During placement-side layout hide the anchor icon inside ship cells for cleaner look */
+.game-container.placement-side .board__cell--ship::after {
+    /* keep hidden during placement layout (visual only) */
+    display: none;
+}
+
+/* Make ship cards more compact so they fit without scrollbar */
+.game-container.placement-side .ships-panel {
+    max-height: none;
+    overflow: visible;
+    padding: calc(var(--spacing-md));
+}
+
+.game-container.placement-side .ship-card {
+    padding: calc(var(--spacing-sm));
+}
+
+.placement-hint {
+    text-align: center;
+    padding: var(--spacing-md);
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.35);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text);
+}
+
+.controls-panel {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: var(--spacing-md) var(--spacing-xl);
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.btn--primary {
+    background: var(--color-primary);
+    color: white;
+}
+
+.btn--secondary {
+    background: var(--color-gray-600);
+    color: white;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal--active {
+    display: flex;
+}
+
+.modal-content {
+    background: rgba(17, 24, 39, 0.95);
+    padding: var(--spacing-xl);
+    border-radius: var(--border-radius-lg);
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Global audio toggle */
+.audio-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1500;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+}
+
+.audio-toggle:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(37,99,235,0.45); }
+.audio-toggle--muted { background: linear-gradient(135deg, #4b5563 0%, #1f2937 100%); }
+
+/* Help Modal (pretty) */
+.modal-content.help-modal {
+    max-width: 760px;
+    padding: 0;
+    text-align: left;
+    overflow: hidden;
+    animation: modalBounce 0.28s ease-out;
+}
+
+.help-hero {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    color: #fff;
+    padding: 22px 28px;
+}
+
+.help-hero__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px 0;
+    font-size: 1.4rem;
+}
+
+.help-hero__subtitle {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.help-body {
+    padding: 20px 24px 8px;
+    background: rgba(17, 24, 39, 0.95);
+}
+
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+@media (max-width: 780px) {
+    .help-grid { grid-template-columns: 1fr; }
+}
+
+.help-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 12px;
+    padding: 14px 14px 14px 14px;
+}
+
+.help-card--accent {
+    background: rgba(59,130,246,0.08);
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+.help-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    color: #e5e7eb;
+}
+
+.help-list {
+    margin: 0 0 0 18px;
+    color: #9ca3af;
+}
+
+.help-list li { margin-bottom: 6px; }
+
+.help-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.85em;
+    color: #e5e7eb;
+}
+
+.help-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+@media (max-width: 780px) { .help-modes { grid-template-columns: 1fr; } }
+
+.help-mode {
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    gap: 6px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+}
+
+.help-mode--ai {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
+.help-mode--local {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.help-mode__title { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+.help-footer {
+    padding: 14px 24px 22px;
+    display: flex;
+    justify-content: flex-end;
+    background: rgba(17, 24, 39, 0.95);
+}
+
+.help-footer .btn { padding: 10px 18px; }
+
+/* Confirm Modal Styles */
+.confirm-modal {
+    max-width: 450px;
+    padding: 2rem;
+    animation: modalBounce 0.3s ease-out;
+    background: rgba(17, 24, 39, 0.95);
+}
+
+@keyframes modalBounce {
+    0% {
+        transform: scale(0.7);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.confirm-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.confirm-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #e5e7eb;
+    margin-bottom: 0.75rem;
+}
+
+.confirm-message {
+    font-size: 1rem;
+    color: #9ca3af;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+.confirm-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.confirm-buttons .btn {
+    flex: 1;
+    max-width: 150px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-secondary {
+    background: rgba(75, 85, 99, 0.8);
+    color: #e5e7eb;
+}
+
+.btn-secondary:hover {
+    background: rgba(75, 85, 99, 1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-danger {
+    background: var(--color-danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c62828;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.4);
+}
+
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+}
+
+.toast {
+    background: var(--color-success);
+    color: white;
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-sm);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease;
+}
+
+.toast--error {
+    background: var(--color-danger);
+}
+
+@media (max-width: 768px) {
+    :root {
+        --cell-size: 32px;
+    }
+    
+    .boards-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Turn indicator (arrow + timer) */
+.turn-indicator {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin: calc(var(--spacing-md) * -0.5) 0 var(--spacing-md);
+}
+
+.turn-timer {
+    background: rgba(0,0,0,0.06);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    min-width: 56px;
+    text-align: center;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* Small spinner shown during turn change or while AI attacks */
+.turn-indicator.turn-changing .spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(0,0,0,0.12);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.turn-indicator.turn-changing .turn-timer {
+    opacity: 0.8;
+}
+
+@media (max-width: 900px) {
+    .turn-arrow { width: 40px; height: 40px; }
+}
